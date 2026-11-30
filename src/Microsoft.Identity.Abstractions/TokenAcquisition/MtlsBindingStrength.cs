@@ -7,8 +7,10 @@ namespace Microsoft.Identity.Abstractions;
 /// Specifies the minimum binding strength for managed identity mTLS proof-of-possession.
 /// </summary>
 /// <remarks>
-/// Names and numeric values align with MSAL's mTLS binding strengths. The value 2 is reserved.
+/// Higher values require stronger protection. The value 2 is reserved.
 /// A minimum permits stronger binding; it does not select a particular key or disable attestation.
+/// Implementations must explicitly map these requirements to their provider's capabilities,
+/// rather than cast numeric values between provider and abstraction enums.
 /// </remarks>
 public enum MtlsBindingStrength
 {
@@ -23,9 +25,16 @@ public enum MtlsBindingStrength
     Software = 1,
 
     /// <summary>
-    /// Requires KeyGuard-backed binding with key attestation.
-    /// Token acquisition must fail if KeyGuard capability or attestation support is unavailable,
+    /// Requires binding to a key protected by hardware-backed isolation. Attestation is not required,
+    /// but an attested isolated key also satisfies this minimum.
+    /// Token acquisition must fail if the required isolation is unavailable.
+    /// </summary>
+    KeyIsolation = 3,
+
+    /// <summary>
+    /// Requires binding to a key protected by hardware-backed isolation with verified key attestation.
+    /// Token acquisition must fail if the required isolation or attestation support is unavailable,
     /// or attestation fails, rather than fall back to weaker binding or a bearer token.
     /// </summary>
-    KeyGuard = 3,
+    AttestedKeyIsolation = 4,
 }

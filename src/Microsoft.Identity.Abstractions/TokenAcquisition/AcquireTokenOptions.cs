@@ -176,7 +176,9 @@ namespace Microsoft.Identity.Abstractions
         /// This is a minimum requirement, not a selection of a particular key or a request to downgrade.
         /// When unset, the value is <see cref="MtlsBindingStrength.None"/>, which imposes no minimum
         /// and does not disable proof-of-possession or attestation.
-        /// <see cref="MtlsBindingStrength.KeyGuard"/> requires KeyGuard capability and key attestation.
+        /// <see cref="MtlsBindingStrength.KeyIsolation"/> requires hardware-backed key isolation without
+        /// requiring attestation. <see cref="MtlsBindingStrength.AttestedKeyIsolation"/> additionally
+        /// requires verified key attestation.
         /// Implementations must fail if the minimum cannot be met, required attestation support is
         /// unavailable, or attestation fails; they must not fall back to weaker binding or a bearer token.
         /// A non-<see cref="MtlsBindingStrength.None"/> value must be rejected outside managed identity

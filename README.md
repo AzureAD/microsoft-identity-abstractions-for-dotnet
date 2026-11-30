@@ -204,7 +204,8 @@ namespace TokenAcquisition {
     <<enumeration>>
     None = 0
     Software = 1
-    KeyGuard = 3
+    KeyIsolation = 3
+    AttestedKeyIsolation = 4
     }
     class AcquireTokenResult {
             &lt;&lt;rw&gt;&gt; +string AccessToken
@@ -452,21 +453,31 @@ downstream API options and omit `RequestOverMtls`.
 `MinimumTokenBindingStrength` specifies a minimum for managed identity `MTLS_POP`, not a choice of
 a particular key. It does not enable PoP or apply to bearer tokens, including those acquired over
 mTLS. Both properties have no explicit initializers: an unset `RequestOverMtls` is `false`, and an
-unset `MinimumTokenBindingStrength` is `None`. There is no imposed KeyGuard requirement.
+unset `MinimumTokenBindingStrength` is `None`. There is no imposed isolation or attestation requirement.
 
-The public `MtlsBindingStrength` enum aligns with MSAL's names and numeric values:
+The public `MtlsBindingStrength` enum describes platform-neutral minimum guarantees:
 
 | Strength | Value | Requirement |
 |---|---|---|
 | `None` | `0` | No minimum; does not disable PoP or attestation. |
 | `Software` | `1` | At least software-backed binding; hardware isolation and attestation are not required. |
-| `KeyGuard` | `3` | KeyGuard-backed binding with key attestation. |
+| `KeyIsolation` | `3` | Hardware-backed key isolation; attestation is not required. |
+| `AttestedKeyIsolation` | `4` | Hardware-backed key isolation with verified key attestation. |
 
 Value `2` is reserved. A lower minimum permits stronger binding: `Software` does not force a
-KeyGuard-capable host to use a software key. For an explicit `KeyGuard` requirement, implementations
-must require both host capability and attestation support, and fail if either is unavailable or
-attestation fails. An unmet minimum must not fall back to weaker binding or a bearer token.
-There is no separate per-request attestation-disable switch.
+host capable of isolated keys to use a software key. `KeyIsolation` permits an attested key;
+it does not disable attestation. For an explicit `AttestedKeyIsolation` requirement, implementations
+must require both isolation capability and attestation support, and fail if either is unavailable
+or attestation fails. An unmet minimum must not fall back to weaker binding or a bearer token.
+There is no separate per-request attestation-disable switch. Backend names alone do not establish
+that a minimum is met.
+
+These values are not interchangeable with MSAL's enum values. Implementations must map guarantees
+explicitly and reject requirements they cannot satisfy, rather than cast between enums. In
+particular, MSAL's existing `KeyGuard = 3` tier corresponds to the attested requirement represented
+here by `AttestedKeyIsolation = 4`, not to this contract's `KeyIsolation = 3`. This revises the
+unshipped draft's meaning of value `3`; consumers of that draft must update their configuration
+and mappings.
 
 Implementations must reject combining `RequestOverMtls` with `MTLS_POP`, and reject non-`None`
 minimum strengths outside direct managed identity `MTLS_POP`. These are shared contracts; runtime
@@ -488,7 +499,7 @@ to a client ID for a user-assigned identity; the empty value selects a system-as
 }
 ```
 
-To request a PoP token with an explicit KeyGuard minimum:
+To request a PoP token with an explicit attested key-isolation minimum:
 
 ```json
 {
@@ -496,7 +507,7 @@ To request a PoP token with an explicit KeyGuard minimum:
   "RequestAppToken": true,
   "AcquireTokenOptions": {
     "ManagedIdentity": { "UserAssignedClientId": "" },
-    "MinimumTokenBindingStrength": "KeyGuard"
+    "MinimumTokenBindingStrength": "AttestedKeyIsolation"
   }
 }
 ```
@@ -511,7 +522,7 @@ var options = new DownstreamApiOptions
     AcquireTokenOptions = new AcquireTokenOptions
     {
         ManagedIdentity = new ManagedIdentityOptions(),
-        MinimumTokenBindingStrength = MtlsBindingStrength.KeyGuard
+        MinimumTokenBindingStrength = MtlsBindingStrength.AttestedKeyIsolation
     }
 };
 ```
@@ -522,7 +533,8 @@ var options = new DownstreamApiOptions
 | Bearer over mTLS | `Bearer` | `true` | Omit |
 | mTLS PoP, no minimum | `MTLS_POP` | Omit | Omit or `None` |
 | mTLS PoP, software minimum | `MTLS_POP` | Omit | `Software` |
-| mTLS PoP, KeyGuard minimum | `MTLS_POP` | Omit | `KeyGuard` |
+| mTLS PoP, isolated-key minimum | `MTLS_POP` | Omit | `KeyIsolation` |
+| mTLS PoP, attested isolated-key minimum | `MTLS_POP` | Omit | `AttestedKeyIsolation` |
 
 ```mermaid
 classDiagram
@@ -551,7 +563,8 @@ classDiagram
     <<enumeration>>
     None = 0
     Software = 1
-    KeyGuard = 3
+    KeyIsolation = 3
+    AttestedKeyIsolation = 4
     }
     class AcquireTokenResult {
     &lt;&lt;rw&gt;&gt; +string AccessToken

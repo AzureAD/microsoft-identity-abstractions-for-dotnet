@@ -22,11 +22,17 @@ namespace Microsoft.Identity.Abstractions.Tests
             "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"Software\"}",
             false, MtlsBindingStrength.Software)]
         [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"KeyGuard\"}",
-            false, MtlsBindingStrength.KeyGuard)]
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"KeyIsolation\"}",
+            false, MtlsBindingStrength.KeyIsolation)]
         [InlineData(
             "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":3}",
-            false, MtlsBindingStrength.KeyGuard)]
+            false, MtlsBindingStrength.KeyIsolation)]
+        [InlineData(
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"AttestedKeyIsolation\"}",
+            false, MtlsBindingStrength.AttestedKeyIsolation)]
+        [InlineData(
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":4}",
+            false, MtlsBindingStrength.AttestedKeyIsolation)]
         public void MtlsOptionsDeserializeAndPreserveBindingStrength(
             string json, bool expectedRequestOverMtls, MtlsBindingStrength expectedStrength)
         {
@@ -71,8 +77,9 @@ namespace Microsoft.Identity.Abstractions.Tests
         [Theory]
         [InlineData(MtlsBindingStrength.None, 0)]
         [InlineData(MtlsBindingStrength.Software, 1)]
-        [InlineData(MtlsBindingStrength.KeyGuard, 3)]
-        public void MtlsBindingStrengthValuesMatchMsal(MtlsBindingStrength strength, int expectedValue)
+        [InlineData(MtlsBindingStrength.KeyIsolation, 3)]
+        [InlineData(MtlsBindingStrength.AttestedKeyIsolation, 4)]
+        public void MtlsBindingStrengthValuesMatchContract(MtlsBindingStrength strength, int expectedValue)
         {
             Assert.Equal(expectedValue, (int)strength);
         }
