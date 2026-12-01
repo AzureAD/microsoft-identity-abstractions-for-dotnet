@@ -4,7 +4,5 @@ Microsoft.Identity.Abstractions.AcquireTokenOptions.MinimumTokenBindingStrength.
 Microsoft.Identity.Abstractions.AcquireTokenOptions.RequestOverMtls.get -> bool
 Microsoft.Identity.Abstractions.AcquireTokenOptions.RequestOverMtls.set -> void
 Microsoft.Identity.Abstractions.MtlsBindingStrength
-Microsoft.Identity.Abstractions.MtlsBindingStrength.AttestedKeyIsolation = 4 -> Microsoft.Identity.Abstractions.MtlsBindingStrength
-Microsoft.Identity.Abstractions.MtlsBindingStrength.KeyIsolation = 3 -> Microsoft.Identity.Abstractions.MtlsBindingStrength
-Microsoft.Identity.Abstractions.MtlsBindingStrength.None = 0 -> Microsoft.Identity.Abstractions.MtlsBindingStrength
-Microsoft.Identity.Abstractions.MtlsBindingStrength.Software = 1 -> Microsoft.Identity.Abstractions.MtlsBindingStrength
+Microsoft.Identity.Abstractions.MtlsBindingStrength.attested = 1 -> Microsoft.Identity.Abstractions.MtlsBindingStrength
+Microsoft.Identity.Abstractions.MtlsBindingStrength.unattested = 0 -> Microsoft.Identity.Abstractions.MtlsBindingStrength

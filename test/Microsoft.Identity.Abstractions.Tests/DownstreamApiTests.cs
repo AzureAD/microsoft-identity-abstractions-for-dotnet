@@ -22,10 +22,9 @@ namespace Microsoft.Identity.Abstractions.DownstreamApi.Tests
     public partial class DownstreamApiTests
     {
         [Theory]
-        [InlineData(true, MtlsBindingStrength.None, "Bearer")]
-        [InlineData(false, MtlsBindingStrength.Software, "MTLS_POP")]
-        [InlineData(false, MtlsBindingStrength.KeyIsolation, "MTLS_POP")]
-        [InlineData(false, MtlsBindingStrength.AttestedKeyIsolation, "MTLS_POP")]
+        [InlineData(true, MtlsBindingStrength.unattested, "Bearer")]
+        [InlineData(false, MtlsBindingStrength.unattested, "MTLS_POP")]
+        [InlineData(false, MtlsBindingStrength.attested, "MTLS_POP")]
         public void CloneClonesAllProperties(bool requestOverMtls, MtlsBindingStrength minimumStrength, string protocolScheme)
         {
             var downstreamApiOptions = new DownstreamApiOptions

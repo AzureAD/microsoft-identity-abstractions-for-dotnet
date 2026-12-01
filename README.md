@@ -202,10 +202,8 @@ namespace TokenAcquisition {
     }
     class MtlsBindingStrength {
     <<enumeration>>
-    None = 0
-    Software = 1
-    KeyIsolation = 3
-    AttestedKeyIsolation = 4
+    unattested = 0
+    attested = 1
     }
     class AcquireTokenResult {
             &lt;&lt;rw&gt;&gt; +string AccessToken
@@ -453,33 +451,29 @@ downstream API options and omit `RequestOverMtls`.
 `MinimumTokenBindingStrength` specifies a minimum for managed identity `MTLS_POP`, not a choice of
 a particular key. It does not enable PoP or apply to bearer tokens, including those acquired over
 mTLS. Both properties have no explicit initializers: an unset `RequestOverMtls` is `false`, and an
-unset `MinimumTokenBindingStrength` is `None`. There is no imposed isolation or attestation requirement.
+unset `MinimumTokenBindingStrength` is `unattested`. Attestation is not required by default.
 
 The public `MtlsBindingStrength` enum describes platform-neutral minimum guarantees:
 
 | Strength | Value | Requirement |
 |---|---|---|
-| `None` | `0` | No minimum; does not disable PoP or attestation. |
-| `Software` | `1` | At least software-backed binding; hardware isolation and attestation are not required. |
-| `KeyIsolation` | `3` | Hardware-backed key isolation; attestation is not required. |
-| `AttestedKeyIsolation` | `4` | Hardware-backed key isolation with verified key attestation. |
+| `unattested` | `0` | Key attestation is not required; does not disable PoP or prevent attested binding. |
+| `attested` | `1` | Binding to a key with verified key attestation. |
 
-Value `2` is reserved. A lower minimum permits stronger binding: `Software` does not force a
-host capable of isolated keys to use a software key. `KeyIsolation` permits an attested key;
-it does not disable attestation. For an explicit `AttestedKeyIsolation` requirement, implementations
-must require both isolation capability and attestation support, and fail if either is unavailable
-or attestation fails. An unmet minimum must not fall back to weaker binding or a bearer token.
+A lower minimum permits stronger binding: `unattested` permits an attested key; it does not
+disable attestation. For an explicit `attested` requirement, implementations must require verified
+key attestation and fail if attestation support is unavailable or attestation fails.
+An unmet minimum must not fall back to weaker binding or a bearer token.
 There is no separate per-request attestation-disable switch. Backend names alone do not establish
 that a minimum is met.
 
 These values are not interchangeable with MSAL's enum values. Implementations must map guarantees
-explicitly and reject requirements they cannot satisfy, rather than cast between enums. In
-particular, MSAL's existing `KeyGuard = 3` tier corresponds to the attested requirement represented
-here by `AttestedKeyIsolation = 4`, not to this contract's `KeyIsolation = 3`. This revises the
-unshipped draft's meaning of value `3`; consumers of that draft must update their configuration
-and mappings.
+explicitly and reject requirements they cannot satisfy, rather than cast between enums.
+This replaces the unshipped four-tier draft with two attestation requirements. Consumers of that
+draft must update their configuration and mappings: value `1` now requires attestation, and the
+old names and values `3` and `4` are no longer part of the contract.
 
-Implementations must reject combining `RequestOverMtls` with `MTLS_POP`, and reject non-`None`
+Implementations must reject combining `RequestOverMtls` with `MTLS_POP`, and reject non-`unattested`
 minimum strengths outside direct managed identity `MTLS_POP`. These are shared contracts; runtime
 validation, strength enforcement, attestation integration, and cache isolation belong to the token
 acquisition implementation. This contract does not extend strength controls to federated identity
@@ -499,7 +493,7 @@ to a client ID for a user-assigned identity; the empty value selects a system-as
 }
 ```
 
-To request a PoP token with an explicit attested key-isolation minimum:
+To request a PoP token that requires verified key attestation:
 
 ```json
 {
@@ -507,7 +501,7 @@ To request a PoP token with an explicit attested key-isolation minimum:
   "RequestAppToken": true,
   "AcquireTokenOptions": {
     "ManagedIdentity": { "UserAssignedClientId": "" },
-    "MinimumTokenBindingStrength": "AttestedKeyIsolation"
+    "MinimumTokenBindingStrength": "attested"
   }
 }
 ```
@@ -522,7 +516,7 @@ var options = new DownstreamApiOptions
     AcquireTokenOptions = new AcquireTokenOptions
     {
         ManagedIdentity = new ManagedIdentityOptions(),
-        MinimumTokenBindingStrength = MtlsBindingStrength.AttestedKeyIsolation
+        MinimumTokenBindingStrength = MtlsBindingStrength.attested
     }
 };
 ```
@@ -531,10 +525,8 @@ var options = new DownstreamApiOptions
 |---|---|---|---|
 | Ordinary bearer | `Bearer` | Omit | Omit |
 | Bearer over mTLS | `Bearer` | `true` | Omit |
-| mTLS PoP, no minimum | `MTLS_POP` | Omit | Omit or `None` |
-| mTLS PoP, software minimum | `MTLS_POP` | Omit | `Software` |
-| mTLS PoP, isolated-key minimum | `MTLS_POP` | Omit | `KeyIsolation` |
-| mTLS PoP, attested isolated-key minimum | `MTLS_POP` | Omit | `AttestedKeyIsolation` |
+| mTLS PoP, attestation not required | `MTLS_POP` | Omit | Omit or `unattested` |
+| mTLS PoP, attestation required | `MTLS_POP` | Omit | `attested` |
 
 ```mermaid
 classDiagram
@@ -561,10 +553,8 @@ classDiagram
     }
     class MtlsBindingStrength {
     <<enumeration>>
-    None = 0
-    Software = 1
-    KeyIsolation = 3
-    AttestedKeyIsolation = 4
+    unattested = 0
+    attested = 1
     }
     class AcquireTokenResult {
     &lt;&lt;rw&gt;&gt; +string AccessToken

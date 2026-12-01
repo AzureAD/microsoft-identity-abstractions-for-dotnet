@@ -174,14 +174,12 @@ namespace Microsoft.Identity.Abstractions
         /// Applies when <see cref="ManagedIdentity"/> is set and
         /// <see cref="AuthorizationHeaderProviderOptions.ProtocolScheme"/> is <c>MTLS_POP</c>.
         /// This is a minimum requirement, not a selection of a particular key or a request to downgrade.
-        /// When unset, the value is <see cref="MtlsBindingStrength.None"/>, which imposes no minimum
-        /// and does not disable proof-of-possession or attestation.
-        /// <see cref="MtlsBindingStrength.KeyIsolation"/> requires hardware-backed key isolation without
-        /// requiring attestation. <see cref="MtlsBindingStrength.AttestedKeyIsolation"/> additionally
-        /// requires verified key attestation.
+        /// When unset, the value is <see cref="MtlsBindingStrength.unattested"/>, which does not require
+        /// key attestation and does not disable proof-of-possession or prevent attested binding.
+        /// <see cref="MtlsBindingStrength.attested"/> requires verified key attestation.
         /// Implementations must fail if the minimum cannot be met, required attestation support is
         /// unavailable, or attestation fails; they must not fall back to weaker binding or a bearer token.
-        /// A non-<see cref="MtlsBindingStrength.None"/> value must be rejected outside managed identity
+        /// A non-<see cref="MtlsBindingStrength.unattested"/> value must be rejected outside managed identity
         /// mTLS proof-of-possession, including bearer token acquisition with <see cref="RequestOverMtls"/>.
         /// </remarks>
         public MtlsBindingStrength MinimumTokenBindingStrength { get; set; }

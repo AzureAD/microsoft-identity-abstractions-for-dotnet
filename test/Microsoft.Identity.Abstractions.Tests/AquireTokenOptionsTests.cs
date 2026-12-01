@@ -11,28 +11,22 @@ namespace Microsoft.Identity.Abstractions.Tests
         [Theory]
         [InlineData(
             "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"}}",
-            false, MtlsBindingStrength.None)]
+            false, MtlsBindingStrength.unattested)]
         [InlineData(
             "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"RequestOverMtls\":true}",
-            true, MtlsBindingStrength.None)]
+            true, MtlsBindingStrength.unattested)]
         [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"RequestOverMtls\":false,\"MinimumTokenBindingStrength\":\"None\"}",
-            false, MtlsBindingStrength.None)]
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"RequestOverMtls\":false,\"MinimumTokenBindingStrength\":\"unattested\"}",
+            false, MtlsBindingStrength.unattested)]
         [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"Software\"}",
-            false, MtlsBindingStrength.Software)]
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":0}",
+            false, MtlsBindingStrength.unattested)]
         [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"KeyIsolation\"}",
-            false, MtlsBindingStrength.KeyIsolation)]
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"attested\"}",
+            false, MtlsBindingStrength.attested)]
         [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":3}",
-            false, MtlsBindingStrength.KeyIsolation)]
-        [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":\"AttestedKeyIsolation\"}",
-            false, MtlsBindingStrength.AttestedKeyIsolation)]
-        [InlineData(
-            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":4}",
-            false, MtlsBindingStrength.AttestedKeyIsolation)]
+            "{\"ManagedIdentity\":{\"UserAssignedClientId\":\"\"},\"MinimumTokenBindingStrength\":1}",
+            false, MtlsBindingStrength.attested)]
         public void MtlsOptionsDeserializeAndPreserveBindingStrength(
             string json, bool expectedRequestOverMtls, MtlsBindingStrength expectedStrength)
         {
@@ -69,16 +63,14 @@ namespace Microsoft.Identity.Abstractions.Tests
 
             // Assert
             Assert.False(options.RequestOverMtls);
-            Assert.Equal(MtlsBindingStrength.None, options.MinimumTokenBindingStrength);
+            Assert.Equal(MtlsBindingStrength.unattested, options.MinimumTokenBindingStrength);
             Assert.False(clone.RequestOverMtls);
-            Assert.Equal(MtlsBindingStrength.None, clone.MinimumTokenBindingStrength);
+            Assert.Equal(MtlsBindingStrength.unattested, clone.MinimumTokenBindingStrength);
         }
 
         [Theory]
-        [InlineData(MtlsBindingStrength.None, 0)]
-        [InlineData(MtlsBindingStrength.Software, 1)]
-        [InlineData(MtlsBindingStrength.KeyIsolation, 3)]
-        [InlineData(MtlsBindingStrength.AttestedKeyIsolation, 4)]
+        [InlineData(MtlsBindingStrength.unattested, 0)]
+        [InlineData(MtlsBindingStrength.attested, 1)]
         public void MtlsBindingStrengthValuesMatchContract(MtlsBindingStrength strength, int expectedValue)
         {
             Assert.Equal(expectedValue, (int)strength);
