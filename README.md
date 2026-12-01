@@ -193,10 +193,17 @@ namespace TokenAcquisition {
             &lt;&lt;rw&gt;&gt; +string PopPublicKey
             &lt;&lt;rw&gt;&gt; +string PopClaim
             &lt;&lt;rw&gt;&gt; +ManagedIdentityOptions ManagedIdentity
+            &lt;&lt;rw&gt;&gt; +bool RequestOverMtls
+            &lt;&lt;rw&gt;&gt; +MtlsBindingStrength MinimumTokenBindingStrength
             &lt;&lt;rw&gt;&gt; +string LongRunningWebApiSessionKey
             &lt;&lt;ro&gt;&gt; +string LongRunningWebApiSessionKeyAuto
             &lt;&lt;rw&gt;&gt; +string Tenant
             &lt;&lt;rw&gt;&gt; +string UserFlow
+    }
+    class MtlsBindingStrength {
+    <<enumeration>>
+    unattested = 0
+    attested = 1
     }
     class AcquireTokenResult {
             &lt;&lt;rw&gt;&gt; +string AccessToken
@@ -436,6 +443,91 @@ really want to use the lower level API, you should:
 - From the token acquirer get a token for on behalf of the user, or the app. If you don't specify any AcquireTokenOptions,
   the implementation should do its best effort. The AcquireTokenOptions enable you to override the defaults.
 
+For direct managed identity acquisition, `RequestOverMtls` requests a bearer token over mutual TLS
+without binding the returned token to the certificate. It defaults to `false`. To request an mTLS
+proof-of-possession token instead, set `ProtocolScheme` to `MTLS_POP` on the authorization header or
+downstream API options and omit `RequestOverMtls`.
+
+`MinimumTokenBindingStrength` specifies a minimum for managed identity `MTLS_POP`, not a choice of
+a particular key. It does not enable PoP or apply to bearer tokens, including those acquired over
+mTLS. Both properties have no explicit initializers: an unset `RequestOverMtls` is `false`, and an
+unset `MinimumTokenBindingStrength` is `unattested`. Attestation is not required by default.
+
+The public `MtlsBindingStrength` enum describes platform-neutral minimum guarantees:
+
+| Strength | Value | Requirement |
+|---|---|---|
+| `unattested` | `0` | Key attestation is not required; does not disable PoP or prevent attested binding. |
+| `attested` | `1` | Binding to a key with verified key attestation. |
+
+A lower minimum permits stronger binding: `unattested` permits an attested key; it does not
+disable attestation. For an explicit `attested` requirement, implementations must require verified
+key attestation and fail if attestation support is unavailable or attestation fails.
+An unmet minimum must not fall back to weaker binding or a bearer token.
+There is no separate per-request attestation-disable switch. Backend names alone do not establish
+that a minimum is met.
+
+These values are not interchangeable with MSAL's enum values. Implementations must map guarantees
+explicitly and reject requirements they cannot satisfy, rather than cast between enums.
+This replaces the unshipped four-tier draft with two attestation requirements. Consumers of that
+draft must update their configuration and mappings: value `1` now requires attestation, and the
+old names and values `3` and `4` are no longer part of the contract.
+
+Implementations must reject combining `RequestOverMtls` with `MTLS_POP`, and reject non-`unattested`
+minimum strengths outside direct managed identity `MTLS_POP`. These are shared contracts; runtime
+validation, strength enforcement, attestation integration, and cache isolation belong to the token
+acquisition implementation. This contract does not extend strength controls to federated identity
+credentials, certificate-based confidential clients, or user-token flows.
+
+The following downstream API options request a bearer token over mTLS. Set `UserAssignedClientId`
+to a client ID for a user-assigned identity; the empty value selects a system-assigned identity.
+
+```json
+{
+  "ProtocolScheme": "Bearer",
+  "RequestAppToken": true,
+  "AcquireTokenOptions": {
+    "ManagedIdentity": { "UserAssignedClientId": "" },
+    "RequestOverMtls": true
+  }
+}
+```
+
+To request a PoP token that requires verified key attestation:
+
+```json
+{
+  "ProtocolScheme": "MTLS_POP",
+  "RequestAppToken": true,
+  "AcquireTokenOptions": {
+    "ManagedIdentity": { "UserAssignedClientId": "" },
+    "MinimumTokenBindingStrength": "attested"
+  }
+}
+```
+
+The equivalent C# options are:
+
+```csharp
+var options = new DownstreamApiOptions
+{
+    ProtocolScheme = "MTLS_POP",
+    RequestAppToken = true,
+    AcquireTokenOptions = new AcquireTokenOptions
+    {
+        ManagedIdentity = new ManagedIdentityOptions(),
+        MinimumTokenBindingStrength = MtlsBindingStrength.attested
+    }
+};
+```
+
+| Token | `ProtocolScheme` | `RequestOverMtls` | `MinimumTokenBindingStrength` |
+|---|---|---|---|
+| Ordinary bearer | `Bearer` | Omit | Omit |
+| Bearer over mTLS | `Bearer` | `true` | Omit |
+| mTLS PoP, attestation not required | `MTLS_POP` | Omit | Omit or `unattested` |
+| mTLS PoP, attestation required | `MTLS_POP` | Omit | `attested` |
+
 ```mermaid
 classDiagram
    class AcquireTokenOptions {
@@ -452,10 +544,17 @@ classDiagram
     &lt;&lt;rw&gt;&gt; +string PopPublicKey
     &lt;&lt;rw&gt;&gt; +string PopClaim
     &lt;&lt;rw&gt;&gt; +ManagedIdentityOptions ManagedIdentity
+    &lt;&lt;rw&gt;&gt; +bool RequestOverMtls
+    &lt;&lt;rw&gt;&gt; +MtlsBindingStrength MinimumTokenBindingStrength
     &lt;&lt;rw&gt;&gt; +string LongRunningWebApiSessionKey
     &lt;&lt;ro&gt;&gt; +string LongRunningWebApiSessionKeyAuto
     &lt;&lt;rw&gt;&gt; +string Tenant
     &lt;&lt;rw&gt;&gt; +string UserFlow
+    }
+    class MtlsBindingStrength {
+    <<enumeration>>
+    unattested = 0
+    attested = 1
     }
     class AcquireTokenResult {
     &lt;&lt;rw&gt;&gt; +string AccessToken
