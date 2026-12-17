@@ -209,6 +209,9 @@ namespace TokenAcquisition {
             &lt;&lt;rw&gt;&gt; +IReadOnlyDictionary&lt;string, string&gt; AdditionalResponseParameters
             &lt;&lt;rw&gt;&gt; +X509Certificate2 BindingCertificate
     }
+    class TokenAcquisitionMetadata {
+            &lt;&lt;init&gt;&gt; +string CertificateThumbprint256
+    }
     class ITokenAcquirer { <<interface>>
     +Task&lt;AcquireTokenResult&gt; GetTokenForUserAsync(IEnumerable&lt;string&gt; scopes, AcquireTokenOptions tokenAcquisitionOptions, ClaimsPrincipal user, CancellationToken cancellationToken)
     +Task&lt;AcquireTokenResult&gt; GetTokenForAppAsync(string scope, AcquireTokenOptions tokenAcquisitionOptions, CancellationToken cancellationToken)

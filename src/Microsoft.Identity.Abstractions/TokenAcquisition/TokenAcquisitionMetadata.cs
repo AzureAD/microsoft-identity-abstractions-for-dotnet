@@ -32,6 +32,16 @@ namespace Microsoft.Identity.Abstractions
         public string? TokenEndpoint { get; init; }
 
         /// <summary>
+        /// Gets the SHA-256 thumbprint of the certificate used to authenticate the client
+        /// during this token-acquisition call, as uppercase hexadecimal without separators.
+        /// </summary>
+        /// <remarks>
+        /// The value is <see langword="null"/> for cache hits, non-certificate authentication,
+        /// or when the certificate is unknown to the provider.
+        /// </remarks>
+        public string? CertificateThumbprint256 { get; init; }
+
+        /// <summary>
         /// Total wall-clock duration of the token-acquisition attempt, in milliseconds.
         /// </summary>
         public long DurationTotalInMs { get; init; }
