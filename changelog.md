@@ -1,3 +1,9 @@
+12.9.0
+=======
+
+## What's Changed
+* Added `TokenAcquisitionMetadata.CertificateThumbprint256` to expose the SHA-256 thumbprint of the certificate used for client authentication. The value is `null` for cache hits, non-certificate authentication, or when the provider cannot identify the certificate. See [#280](https://github.com/AzureAD/microsoft-identity-abstractions-for-dotnet/pull/280) by [@tlupes](https://github.com/tlupes).
+
 12.8.0
 =======
 

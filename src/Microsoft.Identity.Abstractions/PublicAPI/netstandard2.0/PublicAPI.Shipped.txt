@@ -395,6 +395,8 @@ Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CacheLevel.get -> Micro
 Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CacheLevel.init -> void
 Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CacheRefreshReason.get -> Microsoft.Identity.Abstractions.AcquiredTokenCacheRefreshReason
 Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CacheRefreshReason.init -> void
+Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CertificateThumbprint256.get -> string?
+Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CertificateThumbprint256.init -> void
 Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.DurationInCacheInMs.get -> long
 Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.DurationInCacheInMs.init -> void
 Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.DurationInHttpInMs.get -> long
