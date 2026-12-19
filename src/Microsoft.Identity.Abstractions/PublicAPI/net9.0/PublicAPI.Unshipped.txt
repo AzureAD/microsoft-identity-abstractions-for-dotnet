@@ -1,3 +1,1 @@
 #nullable enable
-Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CertificateThumbprint256.get -> string?
-Microsoft.Identity.Abstractions.TokenAcquisitionMetadata.CertificateThumbprint256.init -> void
